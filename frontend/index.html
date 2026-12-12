@@ -53,7 +53,6 @@
         font-family: inherit;
       }
 
-      /* Top atmospheric electric-blue / violet / faint cyan glow */
       .stage {
         position: relative;
         width: 100%;
@@ -135,6 +134,11 @@
         box-shadow: 0 4px 18px rgba(47, 107, 255, 0.25);
         cursor: pointer;
         border: none;
+        transition: transform 0.15s ease;
+      }
+
+      .logo-tile:hover {
+        transform: scale(1.04);
       }
 
       .rail-tile {
@@ -180,9 +184,9 @@
         display: grid;
         place-items: center;
         border: 1px solid rgba(255, 255, 255, 0.18);
+        cursor: pointer;
       }
 
-      /* Main workspace filling spare space */
       .workspace {
         position: relative;
         z-index: 2;
@@ -206,7 +210,7 @@
       .topbar-left {
         display: flex;
         align-items: center;
-        gap: calc(10 * var(--u));
+        gap: calc(8 * var(--u));
         min-width: 0;
       }
 
@@ -222,19 +226,42 @@
         display: grid;
         place-items: center;
         cursor: pointer;
-        transition: color 0.15s ease, background-color 0.15s ease;
+        transition: color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
       }
 
-      .nav-btn:hover {
+      .nav-btn:hover:not(:disabled) {
         color: var(--text-primary);
         background: var(--surface-3);
       }
 
-      .nav-arrow {
-        color: var(--text-muted);
+      .nav-btn:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      .nav-arrow-btn {
+        width: calc(26 * var(--u));
+        height: calc(26 * var(--u));
+        min-width: 24px;
+        min-height: 24px;
+        border-radius: calc(7 * var(--u));
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-secondary);
         display: grid;
         place-items: center;
-        padding: 0 calc(2 * var(--u));
+        cursor: pointer;
+        transition: color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+      }
+
+      .nav-arrow-btn:hover:not(:disabled) {
+        color: var(--text-primary);
+        background: var(--surface-2);
+      }
+
+      .nav-arrow-btn:disabled {
+        opacity: 0.32;
+        cursor: default;
       }
 
       .breadcrumbs {
@@ -246,6 +273,19 @@
         white-space: nowrap;
       }
 
+      .crumb-btn {
+        border: none;
+        background: transparent;
+        padding: 0;
+        color: var(--text-secondary);
+        font-size: inherit;
+        cursor: pointer;
+      }
+
+      .crumb-btn:hover {
+        color: var(--text-primary);
+      }
+
       .breadcrumbs .crumb-current {
         color: var(--text-primary);
         font-weight: 500;
@@ -255,6 +295,7 @@
         display: flex;
         align-items: center;
         gap: calc(10 * var(--u));
+        position: relative;
       }
 
       .glass-search {
@@ -327,6 +368,7 @@
         font-weight: 600;
         display: grid;
         place-items: center;
+        cursor: pointer;
       }
 
       /* Sub-header bar under top bar */
@@ -376,6 +418,11 @@
         backdrop-filter: blur(12px);
         font-size: max(11.5px, calc(12.5 * var(--u)));
         color: var(--text-primary);
+        cursor: pointer;
+      }
+
+      .status-pill:hover {
+        border-color: rgba(47, 107, 255, 0.48);
       }
 
       .status-dot {
@@ -398,6 +445,31 @@
         font-weight: 600;
       }
 
+      /* Floating glass toast for bell / clipboard / chip actions */
+      .toast {
+        position: fixed;
+        top: 64px;
+        right: 26px;
+        z-index: 30;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: rgba(21, 25, 39, 0.92);
+        border: 1px solid rgba(47, 107, 255, 0.42);
+        backdrop-filter: blur(14px);
+        color: #DCE6FF;
+        font-size: 12.5px;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-6px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
       /* Hero centered column (708u wide) */
       .hero-scroll {
         flex: 1;
@@ -416,7 +488,6 @@
         align-items: center;
       }
 
-      /* Living Glass Orb (145u layer, -30.5u margin -> 84u space) */
       .orb-stage {
         position: relative;
         width: calc(145 * var(--u));
@@ -451,7 +522,6 @@
         opacity: 1;
       }
 
-      /* Hero Copy */
       .hero-copy {
         text-align: center;
         margin-top: calc(12 * var(--u));
@@ -670,7 +740,6 @@
         }
       }
 
-      /* Inline validation / status / summary response panel */
       .live-panel {
         width: 100%;
         margin-top: calc(12 * var(--u));
@@ -770,6 +839,7 @@
       .summary-actions {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: calc(8 * var(--u));
         margin-top: calc(12 * var(--u));
       }
@@ -789,7 +859,6 @@
         border-color: rgba(47, 107, 255, 0.5);
       }
 
-      /* Three Quick-Action Cards */
       .cards-grid {
         width: 100%;
         display: grid;
@@ -859,7 +928,6 @@
         color: var(--text-muted);
       }
 
-      /* Recent Conversations / Summaries tree */
       .history-section {
         width: 100%;
         margin-top: calc(22 * var(--u));
@@ -971,23 +1039,43 @@
         border-radius: calc(12 * var(--u));
         background: var(--surface-1);
         border: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: calc(8 * var(--u));
       }
 
       .overview-card h3 {
-        margin: 0 0 calc(6 * var(--u));
-        font-size: max(12.5px, calc(13 * var(--u)));
+        margin: 0;
+        font-size: max(12px, calc(12.5 * var(--u)));
         color: var(--text-secondary);
         font-weight: 500;
       }
 
       .overview-card p {
         margin: 0;
-        font-size: max(14px, calc(16 * var(--u)));
+        font-size: max(13.5px, calc(15 * var(--u)));
         font-weight: 600;
         color: var(--text-primary);
+        word-break: break-word;
       }
 
-      /* Tablet reflow */
+      .overview-input-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .overview-input {
+        flex: 1;
+        min-width: 0;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border-glass);
+        background: var(--surface-3);
+        color: var(--text-primary);
+        font-size: 12.5px;
+        outline: none;
+      }
+
       @media (max-width: 1024px) {
         :root {
           --u: clamp(0.76px, calc(100vw / 1024), 1px);
@@ -997,7 +1085,6 @@
         }
       }
 
-      /* Phone layout */
       @media (max-width: 720px) {
         :root {
           --u: 1px;
@@ -1055,10 +1142,7 @@
           gap: 14px;
         }
 
-        .cards-grid {
-          grid-template-columns: 1fr;
-        }
-
+        .cards-grid,
         .overview-grid {
           grid-template-columns: 1fr;
         }
@@ -1088,10 +1172,9 @@
     <div class="stage">
       <div class="top-glow" aria-hidden="true"></div>
 
-      <!-- Left Rail (48u) -->
       <aside class="rail" aria-label="Workspace navigation">
         <div class="rail-top">
-          <button type="button" class="logo-tile" id="logoBtn" title="AI Web Page Summarizer">
+          <button type="button" class="logo-tile" id="logoBtn" title="Reset & focus summarizer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="7" />
               <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" />
@@ -1099,12 +1182,12 @@
           </button>
 
           <div class="rail-group">
-            <button type="button" class="rail-tile active" data-mode="chat" title="Summarizer">
+            <button type="button" class="rail-tile active" data-mode="chat" title="Chat Mode">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M4 6h16M4 12h10M4 18h14" stroke-linecap="round" />
               </svg>
             </button>
-            <button type="button" class="rail-tile" data-mode="overview" title="Backend Overview">
+            <button type="button" class="rail-tile" data-mode="overview" title="Overview & Backend Status">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <rect x="4" y="4" width="7" height="7" rx="1.5" />
                 <rect x="13" y="4" width="7" height="7" rx="1.5" />
@@ -1112,7 +1195,7 @@
                 <rect x="13" y="13" width="7" height="7" rx="1.5" />
               </svg>
             </button>
-            <button type="button" class="rail-tile" id="railSampleBtn" title="Load sample article">
+            <button type="button" class="rail-tile" id="railSampleBtn" title="Cycle sample URL">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke-linecap="round" />
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke-linecap="round" />
@@ -1122,8 +1205,8 @@
         </div>
 
         <div class="rail-bottom">
-          <div class="rail-avatar" title="Workspace Owner">AR</div>
-          <button type="button" class="rail-tile" data-mode="overview" title="Service Status">
+          <button type="button" class="rail-avatar" id="railAvatarBtn" title="Portfolio & Service Info">AR</button>
+          <button type="button" class="rail-tile" id="railSettingsBtn" title="Backend Settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
@@ -1133,23 +1216,22 @@
       </aside>
 
       <div class="workspace">
-        <!-- Top Bar -->
         <header class="topbar">
           <div class="topbar-left">
-            <button type="button" class="nav-btn" id="resetViewBtn" title="Reset view">
+            <button type="button" class="nav-btn" id="backNavBtn" title="Back" disabled>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </button>
-            <span class="nav-arrow" aria-hidden="true">
+            <button type="button" class="nav-arrow-btn" id="forwardNavBtn" title="Forward" disabled>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-            </span>
+            </button>
             <nav class="breadcrumbs" aria-label="Breadcrumb">
-              <span>Home</span>
+              <button type="button" class="crumb-btn" id="homeCrumbBtn">Home</button>
               <span aria-hidden="true">›</span>
-              <span class="crumb-current">AI Summarizer</span>
+              <span class="crumb-current" id="currentCrumb">AI Summarizer</span>
             </nav>
           </div>
 
@@ -1167,17 +1249,16 @@
               />
             </label>
 
-            <button type="button" class="top-icon-btn" id="healthPingBtn" title="Check Render backend health">
+            <button type="button" class="top-icon-btn" id="healthPingBtn" title="Ping backend health">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
                 <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke-linecap="round" stroke-linejoin="round" />
                 <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke-linecap="round" />
               </svg>
             </button>
-            <div class="top-avatar" aria-label="Profile">AR</div>
+            <button type="button" class="top-avatar" id="topAvatarBtn" title="Open Anandram Portfolio">AR</button>
           </div>
         </header>
 
-        <!-- Subbar -->
         <div class="subbar">
           <div class="segmented" role="tablist" aria-label="Workspace mode">
             <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-mode="chat">
@@ -1188,14 +1269,15 @@
             </button>
           </div>
 
-          <div class="status-pill" id="statusPill">
+          <button type="button" class="status-pill" id="statusPill" title="Click to refresh backend status">
             <span class="status-dot" aria-hidden="true"></span>
             <span id="statusText">AI Agents Running</span>
             <span class="status-count" id="statusCount">17</span>
-          </div>
+          </button>
         </div>
 
-        <!-- Centered Hero (708u) -->
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
         <main class="hero-scroll">
           <section class="hero" aria-label="AI Web Page Summarizer">
             <div class="orb-stage" id="orbStage">
@@ -1230,7 +1312,6 @@
               </p>
             </div>
 
-            <!-- Composer -->
             <form class="composer-wrap" id="summarizeForm" novalidate>
               <input
                 type="url"
@@ -1247,16 +1328,16 @@
                     type="button"
                     class="chip chip-plus"
                     id="sampleCycleBtn"
-                    title="Fill a sample article URL"
+                    title="Fill next sample URL"
                   >
                     +
                   </button>
-                  <button type="button" class="chip active" id="modeChip">
-                    <span>Normal</span>
+                  <button type="button" class="chip active" id="modeChip" title="Switch summary view mode">
+                    <span id="modeChipLabel">Normal</span>
                     <span aria-hidden="true">▾</span>
                   </button>
-                  <button type="button" class="chip" id="ssrfChip" title="SSRF & redirect validation active">
-                    <span>Deep Scrape</span>
+                  <button type="button" class="chip" id="ssrfChip" title="Toggle auto-copy & inspect SSRF guard">
+                    <span id="ssrfChipLabel">Deep Scrape</span>
                     <span aria-hidden="true">▾</span>
                   </button>
                 </div>
@@ -1284,30 +1365,37 @@
               </div>
             </form>
 
-            <!-- Live Loading / Error / Summary Result -->
             <div class="live-panel" id="livePanel" aria-live="polite"></div>
 
-            <!-- Overview Mode Grid -->
             <div class="overview-grid" id="overviewGrid">
               <div class="overview-card">
                 <h3>Backend API Endpoint</h3>
-                <p id="overviewApiUrl">https://ai-web-summarizer-obj6.onrender.com</p>
+                <div class="overview-input-row">
+                  <input type="url" class="overview-input" id="customApiInput" aria-label="Backend API base URL" />
+                  <button type="button" class="summary-action-btn" id="saveApiBtn">Save</button>
+                  <button type="button" class="summary-action-btn" id="resetApiBtn">Reset</button>
+                </div>
               </div>
               <div class="overview-card">
                 <h3>Health Status</h3>
                 <p id="overviewHealth">Checking...</p>
+                <div>
+                  <button type="button" class="summary-action-btn" id="pingNowBtn">Ping /health</button>
+                </div>
               </div>
               <div class="overview-card">
-                <h3>Security Protections</h3>
-                <p>SSRF DNS+IP Check, Port Block, 2 MB Cap</p>
+                <h3>Security &amp; Resilience</h3>
+                <p>SSRF DNS+IP Check · Port Block · 2 MB Cap · TTL Cache</p>
               </div>
               <div class="overview-card">
-                <h3>Summaries Cached Locally</h3>
+                <h3>Saved Summaries</h3>
                 <p id="overviewCount">0</p>
+                <div>
+                  <button type="button" class="summary-action-btn" id="clearHistoryBtn">Clear Local History</button>
+                </div>
               </div>
             </div>
 
-            <!-- Three Quick-Action Cards -->
             <div class="cards-grid" id="cardsGrid">
               <button
                 type="button"
@@ -1359,7 +1447,6 @@
               </button>
             </div>
 
-            <!-- Recent Conversations / Summaries -->
             <div class="history-section" id="historySection">
               <p class="history-label">Recent Conversations</p>
               <div class="history-tree faded" id="historyTree"></div>
@@ -1376,10 +1463,13 @@
         const isLocalHost =
           window.location.hostname === "localhost" ||
           window.location.hostname === "127.0.0.1";
-        const API_BASE_URL = (
-          window.localStorage.getItem("summarizer_api_url") ||
-          (isLocalHost ? "http://localhost:8000" : DEFAULT_REMOTE_API)
-        ).replace(/\/+$/, "");
+
+        function getApiBase() {
+          return (
+            window.localStorage.getItem("summarizer_api_url") ||
+            (isLocalHost ? "http://localhost:8000" : DEFAULT_REMOTE_API)
+          ).replace(/\/+$/, "");
+        }
 
         const REQUEST_TIMEOUT_MS = 45000;
         const WAKE_HINT_DELAY_MS = 8000;
@@ -1428,9 +1518,19 @@
           "https://fastapi.tiangolo.com/",
           "https://www.python-httpx.org/",
         ];
+        const VIEW_MODES = ["Normal", "Bullets Only", "Overview Only"];
+
         let sampleIdx = 0;
+        let viewModeIdx = 0;
+        let autoCopyEnabled = false;
         let showAllHistory = false;
+        let currentSummaryData = null;
         let activeAbortController = null;
+        let toastTimer = null;
+
+        // Navigation stack for < Back and > Forward buttons
+        const navStack = [{ mode: "chat", summary: null, url: "" }];
+        let navIndex = 0;
 
         const orbStage = document.getElementById("orbStage");
         const orbVideo = document.getElementById("orbVideo");
@@ -1444,15 +1544,52 @@
         const historySearch = document.getElementById("historySearch");
         const cardsGrid = document.getElementById("cardsGrid");
         const overviewGrid = document.getElementById("overviewGrid");
-        const overviewApiUrl = document.getElementById("overviewApiUrl");
+        const customApiInput = document.getElementById("customApiInput");
         const overviewHealth = document.getElementById("overviewHealth");
         const overviewCount = document.getElementById("overviewCount");
         const statusText = document.getElementById("statusText");
         const statusCount = document.getElementById("statusCount");
+        const backNavBtn = document.getElementById("backNavBtn");
+        const forwardNavBtn = document.getElementById("forwardNavBtn");
+        const currentCrumb = document.getElementById("currentCrumb");
+        const toastEl = document.getElementById("toast");
 
-        overviewApiUrl.textContent = API_BASE_URL;
+        customApiInput.value = getApiBase();
 
-        // Orb video fade-in & reduced-motion support
+        function showToast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(() => {
+            toastEl.classList.remove("show");
+          }, 2800);
+        }
+
+        function updateNavButtons() {
+          backNavBtn.disabled = navIndex <= 0;
+          forwardNavBtn.disabled = navIndex >= navStack.length - 1;
+        }
+
+        function pushNavState(state) {
+          navStack.splice(navIndex + 1);
+          navStack.push(state);
+          navIndex = navStack.length - 1;
+          updateNavButtons();
+        }
+
+        function applyNavState(state) {
+          setMode(state.mode, false);
+          urlInput.value = state.url || "";
+          if (state.summary) {
+            renderSummary(state.summary, false);
+          } else {
+            currentSummaryData = null;
+            livePanel.classList.remove("visible");
+            livePanel.innerHTML = "";
+          }
+          updateNavButtons();
+        }
+
         const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!prefersReducedMotion && orbVideo) {
           const revealVideo = () => orbVideo.classList.add("is-ready");
@@ -1465,15 +1602,13 @@
           orbVideo.pause();
         }
 
-        // Single Web Animations API entrance timeline
         function runEntranceTimeline() {
           if (prefersReducedMotion || typeof Element.prototype.animate !== "function") {
             return;
           }
 
           const easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
-          const railTiles = document.querySelectorAll(".logo-tile, .rail-tile, .rail-avatar");
-          railTiles.forEach((el, idx) => {
+          document.querySelectorAll(".logo-tile, .rail-tile, .rail-avatar").forEach((el, idx) => {
             el.animate(
               [
                 { opacity: 0, transform: "translateY(10px)" },
@@ -1602,7 +1737,7 @@
               if (!item) return;
               urlInput.value = item.url;
               if (item.summary) {
-                renderSummary(item);
+                renderSummary(item, true);
               } else {
                 submitUrl(item.url);
               }
@@ -1625,6 +1760,7 @@
         }
 
         function renderError(message) {
+          currentSummaryData = null;
           livePanel.classList.add("visible");
           livePanel.innerHTML = `
             <div class="glass-panel error-panel" role="alert">
@@ -1653,14 +1789,26 @@
               paragraphs.push(line);
             }
           }
-          const pHtml = paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
-          const bHtml = bullets.length
-            ? `<ul>${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>`
-            : "";
+
+          const mode = VIEW_MODES[viewModeIdx];
+          const pHtml =
+            mode === "Bullets Only" && bullets.length
+              ? ""
+              : paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+          const bHtml =
+            mode === "Overview Only" && paragraphs.length
+              ? ""
+              : bullets.length
+                ? `<ul>${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>`
+                : "";
           return pHtml + bHtml;
         }
 
-        function renderSummary(data) {
+        function renderSummary(data, recordHistory = true) {
+          currentSummaryData = data;
+          if (recordHistory) {
+            pushNavState({ mode: "chat", summary: data, url: data.url });
+          }
           livePanel.classList.add("visible");
           const wordsText =
             typeof data.word_count === "number"
@@ -1690,6 +1838,7 @@
             try {
               await navigator.clipboard.writeText(data.summary);
               btn.textContent = "Copied!";
+              showToast("Summary copied to clipboard.");
               window.setTimeout(() => {
                 btn.textContent = "Copy summary";
               }, 1800);
@@ -1700,6 +1849,7 @@
 
           document.getElementById("resetSummaryBtn")?.addEventListener("click", () => {
             urlInput.value = "";
+            currentSummaryData = null;
             livePanel.classList.remove("visible");
             livePanel.innerHTML = "";
             urlInput.focus();
@@ -1747,7 +1897,7 @@
           }, REQUEST_TIMEOUT_MS);
 
           try {
-            const resp = await fetch(`${API_BASE_URL}/api/summarize`, {
+            const resp = await fetch(`${getApiBase()}/api/summarize`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ url: rawUrl.trim() }),
@@ -1770,7 +1920,14 @@
               return;
             }
 
-            renderSummary(data);
+            renderSummary(data, true);
+
+            if (autoCopyEnabled) {
+              navigator.clipboard.writeText(data.summary).then(
+                () => showToast("Summary auto-copied to clipboard."),
+                () => {}
+              );
+            }
 
             const current = loadHistory().filter((item) => item.url !== data.url);
             current.unshift({
@@ -1800,22 +1957,27 @@
           }
         }
 
-        async function checkBackendHealth() {
+        async function checkBackendHealth(announce = false) {
+          const t0 = performance.now();
           try {
-            const resp = await fetch(`${API_BASE_URL}/health`);
+            const resp = await fetch(`${getApiBase()}/health`);
+            const ms = Math.round(performance.now() - t0);
             if (resp.ok) {
-              overviewHealth.textContent = "Online (200 OK)";
+              overviewHealth.textContent = `Online (200 OK · ${ms}ms)`;
               statusText.textContent = "AI Agents Running";
               statusCount.textContent = "17";
+              if (announce) showToast(`Backend Online · ${ms}ms`);
             } else {
               overviewHealth.textContent = `Degraded (HTTP ${resp.status})`;
+              if (announce) showToast(`Backend returned HTTP ${resp.status}`);
             }
           } catch {
             overviewHealth.textContent = "Waking up / Offline";
+            if (announce) showToast("Backend unreachable or waking up on Render.");
           }
         }
 
-        function setMode(mode) {
+        function setMode(mode, record = true) {
           const isOverview = mode === "overview";
           document.querySelectorAll(".seg-btn").forEach((b) => {
             const active = b.dataset.mode === mode;
@@ -1827,7 +1989,11 @@
           });
           overviewGrid.classList.toggle("visible", isOverview);
           cardsGrid.style.display = isOverview ? "none" : "grid";
-          if (isOverview) checkBackendHealth();
+          currentCrumb.textContent = isOverview ? "System Overview" : "AI Summarizer";
+          if (isOverview) checkBackendHealth(false);
+          if (record) {
+            pushNavState({ mode, summary: currentSummaryData, url: urlInput.value });
+          }
         }
 
         form.addEventListener("submit", (e) => {
@@ -1845,54 +2011,142 @@
         });
 
         document.querySelectorAll("[data-mode]").forEach((btn) => {
-          btn.addEventListener("click", () => setMode(btn.dataset.mode));
+          btn.addEventListener("click", () => setMode(btn.dataset.mode, true));
+        });
+
+        document.getElementById("logoBtn").addEventListener("click", () => {
+          setMode("chat", true);
+          urlInput.value = "";
+          currentSummaryData = null;
+          livePanel.classList.remove("visible");
+          livePanel.innerHTML = "";
+          urlInput.focus();
+          if (!prefersReducedMotion) {
+            orbStage.animate(
+              [{ transform: "scale(0.94)" }, { transform: "scale(1)" }],
+              { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            );
+          }
+        });
+
+        document.getElementById("homeCrumbBtn").addEventListener("click", () => {
+          setMode("chat", true);
+        });
+
+        backNavBtn.addEventListener("click", () => {
+          if (navIndex > 0) {
+            navIndex -= 1;
+            applyNavState(navStack[navIndex]);
+          }
+        });
+
+        forwardNavBtn.addEventListener("click", () => {
+          if (navIndex < navStack.length - 1) {
+            navIndex += 1;
+            applyNavState(navStack[navIndex]);
+          }
         });
 
         document.getElementById("sampleCycleBtn").addEventListener("click", () => {
           urlInput.value = SAMPLE_URLS[sampleIdx % SAMPLE_URLS.length];
           sampleIdx += 1;
           urlInput.focus();
+          showToast("Sample URL filled — press Enter or Summarize.");
         });
 
         document.getElementById("railSampleBtn").addEventListener("click", () => {
-          setMode("chat");
-          urlInput.value = SAMPLE_URLS[0];
+          setMode("chat", true);
+          urlInput.value = SAMPLE_URLS[sampleIdx % SAMPLE_URLS.length];
+          sampleIdx += 1;
           urlInput.focus();
+        });
+
+        document.getElementById("railSettingsBtn").addEventListener("click", () => {
+          setMode("overview", true);
+          customApiInput.focus();
+        });
+
+        document.getElementById("railAvatarBtn").addEventListener("click", () => {
+          window.open("https://anandram.me", "_blank", "noopener,noreferrer");
+        });
+
+        document.getElementById("topAvatarBtn").addEventListener("click", () => {
+          window.open("https://anandram.me", "_blank", "noopener,noreferrer");
         });
 
         document.getElementById("pasteBtn").addEventListener("click", async () => {
           try {
             const clip = await navigator.clipboard.readText();
-            if (clip) {
+            if (clip && clip.trim()) {
               urlInput.value = clip.trim();
               urlInput.focus();
+              showToast("Pasted URL from clipboard.");
+            } else {
+              showToast("Clipboard is empty.");
             }
           } catch {
             urlInput.focus();
+            showToast("Clipboard blocked — paste directly with Ctrl+V / Cmd+V.");
           }
         });
 
-        document.getElementById("modeChip").addEventListener("click", (e) => {
-          const chip = e.currentTarget;
-          const label = chip.querySelector("span");
-          if (!label) return;
-          label.textContent = label.textContent === "Normal" ? "Concise" : "Normal";
-          chip.classList.toggle("active");
+        document.getElementById("modeChip").addEventListener("click", () => {
+          viewModeIdx = (viewModeIdx + 1) % VIEW_MODES.length;
+          const label = VIEW_MODES[viewModeIdx];
+          document.getElementById("modeChipLabel").textContent = label;
+          if (currentSummaryData) {
+            renderSummary(currentSummaryData, false);
+          }
+          showToast(`Display mode: ${label}`);
         });
 
         document.getElementById("ssrfChip").addEventListener("click", (e) => {
-          e.currentTarget.classList.toggle("active");
-        });
-
-        document.getElementById("resetViewBtn").addEventListener("click", () => {
-          setMode("chat");
-          urlInput.value = "";
-          livePanel.classList.remove("visible");
-          livePanel.innerHTML = "";
+          autoCopyEnabled = !autoCopyEnabled;
+          e.currentTarget.classList.toggle("active", autoCopyEnabled);
+          document.getElementById("ssrfChipLabel").textContent = autoCopyEnabled
+            ? "Auto-Copy: On"
+            : "Deep Scrape";
+          showToast(
+            autoCopyEnabled
+              ? "Auto-copy enabled · SSRF DNS+IP guard active."
+              : "Deep Scrape · SSRF DNS+IP guard & 2 MB cap active."
+          );
         });
 
         document.getElementById("healthPingBtn").addEventListener("click", () => {
-          setMode("overview");
+          checkBackendHealth(true);
+        });
+
+        document.getElementById("statusPill").addEventListener("click", () => {
+          checkBackendHealth(true);
+        });
+
+        document.getElementById("pingNowBtn").addEventListener("click", () => {
+          checkBackendHealth(true);
+        });
+
+        document.getElementById("saveApiBtn").addEventListener("click", () => {
+          const val = customApiInput.value.trim().replace(/\/+$/, "");
+          if (!/^https?:\/\//i.test(val)) {
+            showToast("API URL must start with http:// or https://");
+            return;
+          }
+          window.localStorage.setItem("summarizer_api_url", val);
+          showToast("Saved custom backend URL.");
+          checkBackendHealth(true);
+        });
+
+        document.getElementById("resetApiBtn").addEventListener("click", () => {
+          window.localStorage.removeItem("summarizer_api_url");
+          customApiInput.value = getApiBase();
+          showToast("Restored default backend URL.");
+          checkBackendHealth(true);
+        });
+
+        document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+          window.localStorage.removeItem(STORAGE_KEY);
+          renderHistory();
+          showToast("Cleared saved local summaries.");
         });
 
         seeMoreBtn.addEventListener("click", () => {
@@ -1901,10 +2155,17 @@
         });
 
         historySearch.addEventListener("input", renderHistory);
+        historySearch.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            const firstItem = historyTree.querySelector(".history-item");
+            if (firstItem) firstItem.click();
+          }
+        });
 
         renderHistory();
+        updateNavButtons();
         runEntranceTimeline();
-        checkBackendHealth();
+        checkBackendHealth(false);
       })();
     </script>
   </body>
