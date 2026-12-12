@@ -1,0 +1,8 @@
+fastapi==0.168.0
+uvicorn==0.56.0
+httpx==0.29.0
+beautifulsoup4==4.15.0
+lxml==6.2.1
+groq==1.7.0
+python-dotenv==1.2.4
+pydantic==2.14.4
