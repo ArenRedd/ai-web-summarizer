@@ -1,10 +1,11 @@
-"""Web page fetching and clean text extraction with SSRF protection."""
+"""Web page fetching and clean text extraction with SSRF protection, retries, and block detection."""
 
 from __future__ import annotations
 
 import asyncio
 import ipaddress
 import logging
+import random
 import re
 import socket
 from dataclasses import dataclass
@@ -22,6 +23,12 @@ MAX_RESPONSE_BYTES = 2 * 1024 * 1024  # 2 MB
 MIN_EXTRACTED_CHARS = 200
 MAX_EXTRACTED_CHARS = 12_000
 
+# Transient retry settings adapted from velmax-main RetryPolicy.
+MAX_FETCH_ATTEMPTS = 2
+RETRY_BASE_DELAY_SECONDS = 0.5
+RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504}
+STOP_STATUS_CODES = {400, 401, 403, 404}
+
 ALLOWED_SCHEMES = {"http", "https"}
 ALLOWED_CONTENT_TYPES = {"text/html", "application/xhtml+xml"}
 BLOCKED_HOSTNAMES = {
@@ -30,6 +37,9 @@ BLOCKED_HOSTNAMES = {
     "ip6-localhost",
     "ip6-loopback",
 }
+# Non-web service ports blocked as part of SSRF hardening (from velmax-main SecurityConfig).
+BLOCKED_PORTS = {21, 22, 23, 25, 110, 143, 445, 993, 995, 3306, 5432, 6379, 27017}
+
 STRIP_TAGS = [
     "script",
     "style",
@@ -46,6 +56,21 @@ CONTENT_TAGS = ["h1", "h2", "h3", "h4", "p", "li"]
 HEADING_TAGS = {"h1", "h2", "h3", "h4"}
 REDIRECT_STATUS_CODES = {301, 302, 303, 307, 308}
 
+# Signatures adapted from velmax-main FailureClassifier for clearer diagnostics.
+BOT_BLOCK_SIGNATURES = (
+    "just a moment",
+    "cf-browser-verification",
+    "enable javascript and cookies to continue",
+    "verify you are human",
+    "please verify you are a human",
+    "unusual traffic from your computer",
+    "attention required! | cloudflare",
+    "access denied",
+    "bot detected",
+    "perimeterx",
+    "datadome",
+)
+
 DEFAULT_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -54,6 +79,7 @@ DEFAULT_HEADERS = {
     ),
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
+    "Upgrade-Insecure-Requests": "1",
 }
 
 
@@ -112,8 +138,8 @@ def _check_hostname_string(hostname: str) -> None:
 
 
 def _validate_url_syntax(raw_url: str) -> tuple[str, str, int]:
-    """Validate URL format, scheme, length, and return (clean_url, hostname, port)."""
-    url = raw_url.strip()
+    """Validate URL format, scheme, length, ports, and return (clean_url, hostname, port)."""
+    url = raw_url.replace("\x00", "").strip()
     if not url:
         raise URLValidationError("URL cannot be empty.")
 
@@ -128,6 +154,9 @@ def _validate_url_syntax(raw_url: str) -> tuple[str, str, int]:
     if scheme not in ALLOWED_SCHEMES:
         raise URLValidationError("Only http:// and https:// URLs are supported.")
 
+    if parsed.username or parsed.password:
+        raise URLValidationError("URLs containing embedded credentials are not allowed.")
+
     if not parsed.netloc or not parsed.hostname:
         raise URLValidationError("Invalid URL format: missing host.")
 
@@ -135,6 +164,9 @@ def _validate_url_syntax(raw_url: str) -> tuple[str, str, int]:
         port = parsed.port or (443 if scheme == "https" else 80)
     except ValueError as exc:
         raise URLValidationError("Invalid URL port number.") from exc
+
+    if port in BLOCKED_PORTS:
+        raise URLValidationError(f"Access to port {port} is not allowed.")
 
     _check_hostname_string(parsed.hostname)
     return url, parsed.hostname, port
@@ -144,7 +176,6 @@ async def validate_and_resolve_url(raw_url: str) -> str:
     """Validate URL syntax and verify all resolved IPs are public/global."""
     clean_url, hostname, port = _validate_url_syntax(raw_url)
 
-    # Check IP literals directly without DNS lookup.
     try:
         ip_literal = ipaddress.ip_address(hostname)
     except ValueError:
@@ -172,7 +203,6 @@ async def validate_and_resolve_url(raw_url: str) -> str:
 
     for entry in addr_info:
         ip_str = entry[4][0]
-        # Strip IPv6 zone ID if present (e.g., fe80::1%eth0).
         ip_clean = ip_str.split("%", 1)[0]
         try:
             resolved_ip = ipaddress.ip_address(ip_clean)
@@ -198,83 +228,122 @@ def _format_http_status_error(status_code: int) -> str:
     return f"Target website returned an error (HTTP {status_code})."
 
 
-async def fetch_html(url: str) -> tuple[str, str]:
-    """Fetch an HTML page while enforcing SSRF checks on redirects and a 2 MB size cap."""
+async def _fetch_once(client: httpx.AsyncClient, url: str) -> tuple[str, str]:
+    """Perform a single fetch attempt with manual SSRF-checked redirects and size cap."""
     current_url = await validate_and_resolve_url(url)
 
-    timeout = httpx.Timeout(REQUEST_TIMEOUT_SECONDS)
-    async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
-        for redirect_count in range(MAX_REDIRECTS + 1):
-            try:
-                async with client.stream("GET", current_url, headers=DEFAULT_HEADERS) as response:
-                    if response.status_code in REDIRECT_STATUS_CODES:
-                        location = response.headers.get("location")
-                        if not location:
-                            raise ScrapeError(
-                                "Target page returned a redirect without a destination.",
-                                status_code=502,
-                            )
-                        if redirect_count >= MAX_REDIRECTS:
-                            raise ScrapeError(
-                                f"Target page exceeded the maximum of {MAX_REDIRECTS} redirects.",
-                                status_code=502,
-                            )
-                        next_url = urljoin(str(response.url), location)
-                        current_url = await validate_and_resolve_url(next_url)
-                        continue
+    for redirect_count in range(MAX_REDIRECTS + 1):
+        async with client.stream("GET", current_url, headers=DEFAULT_HEADERS) as response:
+            if response.status_code in REDIRECT_STATUS_CODES:
+                location = response.headers.get("location")
+                if not location:
+                    raise ScrapeError(
+                        "Target page returned a redirect without a destination.",
+                        status_code=502,
+                    )
+                if redirect_count >= MAX_REDIRECTS:
+                    raise ScrapeError(
+                        f"Target page exceeded the maximum of {MAX_REDIRECTS} redirects.",
+                        status_code=502,
+                    )
+                next_url = urljoin(str(response.url), location)
+                current_url = await validate_and_resolve_url(next_url)
+                continue
 
-                    if response.status_code >= 400:
-                        raise ScrapeError(
-                            _format_http_status_error(response.status_code),
-                            status_code=502,
-                        )
-
-                    raw_content_type = response.headers.get("content-type", "")
-                    media_type = raw_content_type.split(";", 1)[0].strip().lower()
-                    if media_type not in ALLOWED_CONTENT_TYPES:
-                        raise ScrapeError(
-                            f"Unsupported content type '{media_type or 'unknown'}'. "
-                            "Only HTML pages can be summarized.",
-                            status_code=422,
-                        )
-
-                    content_length_header = response.headers.get("content-length")
-                    if content_length_header and content_length_header.isdigit():
-                        if int(content_length_header) > MAX_RESPONSE_BYTES:
-                            raise ScrapeError(
-                                "Page exceeds the 2 MB maximum size limit.",
-                                status_code=422,
-                            )
-
-                    chunks: list[bytes] = []
-                    total_bytes = 0
-                    async for chunk in response.aiter_bytes():
-                        total_bytes += len(chunk)
-                        if total_bytes > MAX_RESPONSE_BYTES:
-                            raise ScrapeError(
-                                "Page exceeds the 2 MB maximum size limit.",
-                                status_code=422,
-                            )
-                        chunks.append(chunk)
-
-                    encoding = response.encoding or "utf-8"
-                    html_text = b"".join(chunks).decode(encoding, errors="replace")
-                    return str(response.url), html_text
-
-            except (URLValidationError, ScrapeError):
-                raise
-            except httpx.TimeoutException as exc:
+            if response.status_code >= 400:
                 raise ScrapeError(
-                    "Timed out while waiting for the target website to respond.",
+                    _format_http_status_error(response.status_code),
                     status_code=502,
-                ) from exc
-            except httpx.RequestError as exc:
+                )
+
+            raw_content_type = response.headers.get("content-type", "")
+            media_type = raw_content_type.split(";", 1)[0].strip().lower()
+            if media_type not in ALLOWED_CONTENT_TYPES:
                 raise ScrapeError(
-                    f"Could not connect to the target website: {exc.__class__.__name__}.",
-                    status_code=502,
-                ) from exc
+                    f"Unsupported content type '{media_type or 'unknown'}'. "
+                    "Only HTML pages can be summarized.",
+                    status_code=422,
+                )
+
+            content_length_header = response.headers.get("content-length")
+            if content_length_header and content_length_header.isdigit():
+                if int(content_length_header) > MAX_RESPONSE_BYTES:
+                    raise ScrapeError(
+                        "Page exceeds the 2 MB maximum size limit.",
+                        status_code=422,
+                    )
+
+            chunks: list[bytes] = []
+            total_bytes = 0
+            async for chunk in response.aiter_bytes():
+                total_bytes += len(chunk)
+                if total_bytes > MAX_RESPONSE_BYTES:
+                    raise ScrapeError(
+                        "Page exceeds the 2 MB maximum size limit.",
+                        status_code=422,
+                    )
+                chunks.append(chunk)
+
+            encoding = response.encoding or "utf-8"
+            html_text = b"".join(chunks).decode(encoding, errors="replace")
+            return str(response.url), html_text
 
     raise ScrapeError("Failed to fetch page after following redirects.", status_code=502)
+
+
+def _is_retryable_scrape_error(exc: ScrapeError) -> bool:
+    """Return True if an upstream HTTP ScrapeError represents a transient failure."""
+    msg = str(exc)
+    return any(f"HTTP {code}" in msg for code in RETRYABLE_STATUS_CODES)
+
+
+async def fetch_html(url: str) -> tuple[str, str]:
+    """Fetch an HTML page with SSRF-checked redirects, 2 MB cap, and transient retries."""
+    await validate_and_resolve_url(url)
+
+    timeout = httpx.Timeout(REQUEST_TIMEOUT_SECONDS)
+    last_error: ScrapeError | None = None
+
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
+        for attempt in range(1, MAX_FETCH_ATTEMPTS + 1):
+            try:
+                return await _fetch_once(client, url)
+            except URLValidationError:
+                raise
+            except ScrapeError as exc:
+                last_error = exc
+                if attempt < MAX_FETCH_ATTEMPTS and _is_retryable_scrape_error(exc):
+                    delay = RETRY_BASE_DELAY_SECONDS * attempt + random.uniform(0.05, 0.25)
+                    logger.info("Transient HTTP failure (%s); retrying in %.2fs", exc, delay)
+                    await asyncio.sleep(delay)
+                    continue
+                raise
+            except httpx.TimeoutException as exc:
+                last_error = ScrapeError(
+                    "Timed out while waiting for the target website to respond.",
+                    status_code=502,
+                )
+                if attempt < MAX_FETCH_ATTEMPTS:
+                    delay = RETRY_BASE_DELAY_SECONDS * attempt + random.uniform(0.05, 0.25)
+                    logger.info("Request timeout; retrying in %.2fs", delay)
+                    await asyncio.sleep(delay)
+                    continue
+                raise last_error from exc
+            except httpx.RequestError as exc:
+                last_error = ScrapeError(
+                    f"Could not connect to the target website: {exc.__class__.__name__}.",
+                    status_code=502,
+                )
+                if attempt < MAX_FETCH_ATTEMPTS:
+                    delay = RETRY_BASE_DELAY_SECONDS * attempt + random.uniform(0.05, 0.25)
+                    logger.info("Transient network error (%s); retrying in %.2fs", exc.__class__.__name__, delay)
+                    await asyncio.sleep(delay)
+                    continue
+                raise last_error from exc
+
+    if last_error is not None:
+        raise last_error
+    raise ScrapeError("Failed to fetch page.", status_code=502)
 
 
 def _collapse_whitespace(text: str) -> str:
@@ -328,6 +397,12 @@ def _truncate_text(text: str, max_chars: int = MAX_EXTRACTED_CHARS) -> str:
     return truncated.rstrip()
 
 
+def _detect_bot_block(html: str, title: str) -> bool:
+    """Detect common anti-bot / JavaScript challenge pages when extraction is thin."""
+    haystack = f"{title}\n{html[:8000]}".lower()
+    return any(sig in haystack for sig in BOT_BLOCK_SIGNATURES)
+
+
 def extract_main_text(html: str, final_url: str) -> ScrapedPage:
     """Parse HTML and extract title, readable body text, and word count."""
     soup = BeautifulSoup(html, "lxml")
@@ -365,6 +440,11 @@ def extract_main_text(html: str, final_url: str) -> ScrapedPage:
 
     extracted_text = "\n".join(best_lines).strip()
     if len(extracted_text) < MIN_EXTRACTED_CHARS:
+        if _detect_bot_block(html, title):
+            raise ScrapeError(
+                "Target site returned a bot-protection or JavaScript challenge page.",
+                status_code=422,
+            )
         raise ScrapeError(
             "Page has little readable text, it may require JavaScript or block bots",
             status_code=422,

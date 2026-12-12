@@ -10,7 +10,8 @@ A full-stack web application that accepts any public webpage URL, extracts its m
 
 - **Clean Content Extraction:** Strips navigation, scripts, ads, sidebars, and footers using BeautifulSoup (`lxml`), prioritizing `<article>` or `<main>` content.
 - **Grounded AI Summaries:** Produces a 2–3 sentence overview followed by 3–5 factual bullet points using Groq's free-tier `llama-3.3-70b-versatile` model (with optional NVIDIA NIM fallback).
-- **SSRF & Size Protections:** Validates schemes (`http`/`https`), enforces URL length limits, blocks `localhost` and private/loopback/link-local/reserved IPs before requests and across redirects, checks `Content-Type`, and caps downloads at 2 MB.
+- **SSRF & Size Protections:** Validates schemes (`http`/`https`), enforces URL length limits, rejects embedded credentials and non-web service ports (`22`, `25`, `3306`, `5432`, `6379`, etc.), blocks `localhost` and private/loopback/link-local/reserved IPs before requests and across redirects, checks `Content-Type`, and caps downloads at 2 MB.
+- **Transient Retries, Block Detection & Caching:** Automatically retries transient upstream failures (`408`/`429`/`5xx`/timeouts), identifies bot-protection/JavaScript challenge pages, and serves repeat URL requests from an in-memory 10-minute TTL cache to conserve AI quota.
 - **Rate Limiting & Error Handling:** In-memory per-IP sliding-window rate limiter (10 requests/minute) and consistent JSON `{ "detail": "message" }` error responses.
 - **Responsive Accessible UI:** Mobile-friendly centered card, dark/light mode via `prefers-color-scheme`, inline validation, loading spinner, 45-second timeout with an 8-second Render cold-start hint, copy-to-clipboard, and keyboard support.
 

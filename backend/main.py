@@ -6,7 +6,7 @@ import asyncio
 import logging
 import os
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, defaultdict, deque
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
@@ -29,6 +29,8 @@ logger = logging.getLogger("ai_web_summarizer.api")
 
 RATE_LIMIT_MAX_REQUESTS = 10
 RATE_LIMIT_WINDOW_SECONDS = 60
+SUMMARY_CACHE_MAX_ENTRIES = 100
+SUMMARY_CACHE_TTL_SECONDS = 600  # 10 minutes
 DEFAULT_ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
 
 
@@ -78,6 +80,51 @@ class InMemoryRateLimiter:
 
             timestamps.append(now)
             return True, 0
+
+
+class SummaryCache:
+    """Bounded in-memory TTL cache for recent webpage summaries (adapted from velmax-main)."""
+
+    def __init__(self, max_entries: int, ttl_seconds: int) -> None:
+        self.max_entries = max_entries
+        self.ttl_seconds = ttl_seconds
+        self._entries: OrderedDict[str, tuple[float, SummarizeResponse]] = OrderedDict()
+        self._lock = asyncio.Lock()
+
+    @staticmethod
+    def _normalize_key(url: str) -> str:
+        return url.strip()
+
+    async def get(self, url: str) -> SummarizeResponse | None:
+        """Return cached summary if present and unexpired."""
+        key = self._normalize_key(url)
+        now = time.monotonic()
+
+        async with self._lock:
+            entry = self._entries.get(key)
+            if entry is None:
+                return None
+
+            expires_at, response = entry
+            if now >= expires_at:
+                del self._entries[key]
+                return None
+
+            self._entries.move_to_end(key)
+            return response
+
+    async def set(self, url: str, response: SummarizeResponse) -> None:
+        """Store a summary response under both requested and canonical final URLs."""
+        now = time.monotonic()
+        expires_at = now + self.ttl_seconds
+
+        async with self._lock:
+            for key in {self._normalize_key(url), self._normalize_key(response.url)}:
+                self._entries[key] = (expires_at, response)
+                self._entries.move_to_end(key)
+
+            while len(self._entries) > self.max_entries:
+                self._entries.popitem(last=False)
 
 
 def parse_allowed_origins() -> list[str]:
@@ -136,6 +183,10 @@ rate_limiter = InMemoryRateLimiter(
     max_requests=RATE_LIMIT_MAX_REQUESTS,
     window_seconds=RATE_LIMIT_WINDOW_SECONDS,
 )
+summary_cache = SummaryCache(
+    max_entries=SUMMARY_CACHE_MAX_ENTRIES,
+    ttl_seconds=SUMMARY_CACHE_TTL_SECONDS,
+)
 
 
 @app.exception_handler(RequestValidationError)
@@ -186,6 +237,11 @@ async def summarize_webpage(payload: SummarizeRequest, request: Request) -> Summ
 
     started_at = time.monotonic()
     try:
+        cached = await summary_cache.get(payload.url)
+        if cached is not None:
+            logger.info("Summary cache hit; returning cached result.")
+            return cached
+
         scraped = await scrape_webpage(payload.url)
         summary = await summarize_text(scraped.title, scraped.text)
     except URLValidationError as exc:
@@ -198,12 +254,14 @@ async def summarize_webpage(payload: SummarizeRequest, request: Request) -> Summ
         logger.warning("Summarization failed (status=%s): %s", exc.status_code, exc)
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
-    elapsed_ms = int((time.monotonic() - started_at) * 1000)
-    logger.info("Summarized url_words=%d duration_ms=%d", scraped.word_count, elapsed_ms)
-
-    return SummarizeResponse(
+    result = SummarizeResponse(
         url=scraped.url,
         title=scraped.title,
         summary=summary,
         word_count=scraped.word_count,
     )
+    await summary_cache.set(payload.url, result)
+
+    elapsed_ms = int((time.monotonic() - started_at) * 1000)
+    logger.info("Summarized url_words=%d duration_ms=%d", scraped.word_count, elapsed_ms)
+    return result
