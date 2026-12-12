@@ -2,7 +2,8 @@
 
 A full-stack web application that accepts any public webpage URL, extracts its main readable content on the backend with SSRF protections, and generates a concise overview plus key bullet points using a free AI inference API.
 
-**Live Demo:** `https://your-app-name.vercel.app` *(replace with your deployed Vercel URL)*
+**Live Demo:** [https://frontend-mu-fawn-86.vercel.app](https://frontend-mu-fawn-86.vercel.app)  
+**Backend API:** [https://ai-web-summarizer-obj6.onrender.com/health](https://ai-web-summarizer-obj6.onrender.com/health)
 
 ---
 
