@@ -1,9 +1,39 @@
 # AI Web Page Summarizer
 
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-Llama%203.3%2070B-f55036?style=flat-square)
+![Security](https://img.shields.io/badge/SSRF-Protected-10b981?style=flat-square)
+[![Interactive Architecture](https://img.shields.io/badge/Interactive-Architecture-8b5cf6?style=flat-square)](https://arenredd.github.io/ai-web-summarizer/architecture.html)
+
 A full-stack web application that accepts any public webpage URL, extracts its main readable content on the backend with SSRF protections, and generates a concise overview plus key bullet points using a free AI inference API.
 
 **Live Demo:** [https://summarize.anandram.me](https://summarize.anandram.me) ([Vercel fallback](https://frontend-mu-fawn-86.vercel.app))  
 **Backend API:** [https://ai-web-summarizer-obj6.onrender.com/health](https://ai-web-summarizer-obj6.onrender.com/health)
+
+---
+
+## Live Walkthrough
+
+<p align="center">
+  <img src="docs/demo.gif" alt="AI Web Page Summarizer Walkthrough" width="820" />
+</p>
+
+<p align="center">
+  <img src="https://media.giphy.com/media/TAywY9f1YFila/giphy.gif" alt="Neural AI Engine Vibe" width="380" />
+</p>
+
+---
+
+## Architecture
+
+> **Interactive Architecture:** Click the diagram below to open the [live interactive architecture explorer](https://arenredd.github.io/ai-web-summarizer/architecture.html) (`architecture.html`), or read [`architecture.md`](architecture.md) for the full component breakdown.
+
+<p align="center">
+  <a href="https://arenredd.github.io/ai-web-summarizer/architecture.html">
+    <img src="docs/architecture.svg" alt="AI Web Page Summarizer Architecture Diagram" width="100%" />
+  </a>
+</p>
 
 ---
 
@@ -229,6 +259,11 @@ ai-web-summarizer/
 ├── frontend/
 │   ├── index.html           # Single-file Glass Iris dashboard (HTML, CSS, vanilla JS, inline orb)
 │   └── vercel.json          # Zero-build static deployment config for Vercel
+├── docs/
+│   ├── architecture.svg     # Animated 7-component architecture diagram banner
+│   └── demo.gif             # Recorded Glass Iris UI + FastAPI + SSRF demo walkthrough
+├── architecture.html        # Interactive flow explorer (Prod & Local Dev modes)
+├── architecture.md          # Component & flow architecture documentation
 ├── .gitignore               # Ignores .env, venv, node_modules, dist, __pycache__
 └── README.md
 ```

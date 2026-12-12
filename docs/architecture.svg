@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" role="img" aria-label="POST /api/summarize  ·  7-COMPONENT SSRF-SAFE PIPELINE  ·  CLICK TO LAUNCH INTERACTIVE EXPLORER">
+  <defs>
+    <pattern id="dotgrid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="0.85" fill="#1e293b" opacity="0.72"/>
+    </pattern>
+    <radialGradient id="bgGlow1" cx="25%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#080c14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bgGlow2" cx="78%" cy="65%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#080c14" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glowCyan" filterUnits="userSpaceOnUse" x="0" y="0" width="1120" height="500">
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#38bdf8" flood-opacity="0.55"/>
+    </filter>
+    <filter id="glowPink" filterUnits="userSpaceOnUse" x="0" y="0" width="1120" height="500">
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#f472b6" flood-opacity="0.5"/>
+    </filter>
+    <filter id="glowViolet" filterUnits="userSpaceOnUse" x="0" y="0" width="1120" height="500">
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#a78bfa" flood-opacity="0.55"/>
+    </filter>
+    <filter id="glowAmber" filterUnits="userSpaceOnUse" x="0" y="0" width="1120" height="500">
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#f59e0b" flood-opacity="0.5"/>
+    </filter>
+    <filter id="glowEmerald" filterUnits="userSpaceOnUse" x="0" y="0" width="1120" height="500">
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#34d399" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <rect x="2" y="2" width="1116" height="436" rx="16" fill="#080c14" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="2" y="2" width="1116" height="436" rx="16" fill="url(#bgGlow1)"/>
+  <rect x="2" y="2" width="1116" height="436" rx="16" fill="url(#bgGlow2)"/>
+  <rect x="10" y="10" width="1100" height="420" rx="12" fill="url(#dotgrid)"/>
+  <path id="sw1" d="M 218 216 L 280 216" fill="none" stroke="#34d399" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.58"/>
+  <circle r="2.7" fill="#34d399" opacity="0.95"><animateMotion dur="2.2s" begin="0s" repeatCount="indefinite"><mpath href="#sw1"/></animateMotion></circle>
+  <g transform="translate(249,198)"><circle r="10" fill="#0b1120" stroke="#34d399" stroke-width="1.4"/><text x="0" y="3.5" text-anchor="middle" fill="#34d399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">1</text></g>
+  <path id="sw2" d="M 468 216 L 530 216" fill="none" stroke="#38bdf8" stroke-width="2.5" opacity="0.95" filter="url(#glowCyan)"/>
+  <circle r="3.6" fill="#38bdf8" opacity="0.95"><animateMotion dur="2.2s" begin="0.3s" repeatCount="indefinite"><mpath href="#sw2"/></animateMotion></circle>
+  <g transform="translate(499,198)"><circle r="10" fill="#0b1120" stroke="#38bdf8" stroke-width="1.4"/><text x="0" y="3.5" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">2</text></g>
+  <path id="sw3" d="M 628 182 L 628 108" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.58"/>
+  <circle r="2.7" fill="#a78bfa" opacity="0.95"><animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite"><mpath href="#sw3"/></animateMotion></circle>
+  <g transform="translate(608,145)"><circle r="10" fill="#0b1120" stroke="#a78bfa" stroke-width="1.4"/><text x="0" y="3.5" text-anchor="middle" fill="#a78bfa" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">3</text></g>
+  <path id="sw4" d="M 726 198 C 760 198, 760 74, 798 74" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.58"/>
+  <circle r="2.7" fill="#f59e0b" opacity="0.95"><animateMotion dur="2.5s" begin="0.9s" repeatCount="indefinite"><mpath href="#sw4"/></animateMotion></circle>
+  <g transform="translate(762,134)"><circle r="10" fill="#0b1120" stroke="#f59e0b" stroke-width="1.4"/><text x="0" y="3.5" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">4</text></g>
+  <path id="sw5" d="M 935 108 L 935 182" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.58"/>
+  <circle r="2.7" fill="#94a3b8" opacity="0.95"><animateMotion dur="2.2s" begin="1.2s" repeatCount="indefinite"><mpath href="#sw5"/></animateMotion></circle>
+  <g transform="translate(956,145)"><circle r="10" fill="#0b1120" stroke="#94a3b8" stroke-width="1.4"/><text x="0" y="3.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">5</text></g>
+  <path id="sw6" d="M 726 234 C 760 234, 760 358, 798 358" fill="none" stroke="#f472b6" stroke-width="2.5" opacity="0.95" filter="url(#glowCyan)"/>
+  <circle r="3.6" fill="#f472b6" opacity="0.95"><animateMotion dur="2.5s" begin="1.5s" repeatCount="indefinite"><mpath href="#sw6"/></animateMotion></circle>
+  <g transform="translate(762,298)"><circle r="10" fill="#0b1120" stroke="#f472b6" stroke-width="1.4"/><text x="0" y="3.5" text-anchor="middle" fill="#f472b6" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">6</text></g>
+  <g transform="translate(42,182)">
+    <rect x="0" y="0" width="176" height="68" rx="12" fill="#0d1320" stroke="#34d399" stroke-width="1.35"/>
+    <text x="88.0" y="28" text-anchor="middle" fill="#34d399" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="14" font-weight="700">User Browser</text>
+    <text x="88.0" y="49" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">URL + Local History</text>
+  </g>
+  <g transform="translate(280,182)">
+    <rect x="0" y="0" width="188" height="68" rx="12" fill="#111827" stroke="#38bdf8" stroke-width="2" filter="url(#glowCyan)"/>
+    <text x="94.0" y="28" text-anchor="middle" fill="#38bdf8" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="14" font-weight="700">Glass Iris UI</text>
+    <text x="94.0" y="49" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">frontend/index.html</text>
+  </g>
+  <g transform="translate(530,40)">
+    <rect x="0" y="0" width="196" height="68" rx="12" fill="#0d1320" stroke="#a78bfa" stroke-width="1.35"/>
+    <text x="98.0" y="28" text-anchor="middle" fill="#a78bfa" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="14" font-weight="700">SummaryCache</text>
+    <text x="98.0" y="49" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">600s TTL · 100 Cap</text>
+  </g>
+  <g transform="translate(530,182)">
+    <rect x="0" y="0" width="196" height="68" rx="12" fill="#111827" stroke="#f59e0b" stroke-width="2" filter="url(#glowAmber)"/>
+    <text x="98.0" y="28" text-anchor="middle" fill="#f59e0b" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="14" font-weight="700">FastAPI Ingress</text>
+    <text x="98.0" y="49" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">main.py · 10 req/min</text>
+    <g transform="translate(192,4)"><circle r="10" fill="#f59e0b"/><text x="0" y="3.5" text-anchor="middle" fill="#060a10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="800">2</text></g>
+  </g>
+  <g transform="translate(798,40)">
+    <rect x="0" y="0" width="274" height="68" rx="12" fill="#0d1320" stroke="#38bdf8" stroke-width="1.35"/>
+    <text x="137.0" y="28" text-anchor="middle" fill="#38bdf8" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="14" font-weight="700">SSRF Scraper</text>
+    <text x="137.0" y="49" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">scraper.py · lxml · 2MB</text>
+  </g>
+  <g transform="translate(798,182)">
+    <rect x="0" y="0" width="274" height="68" rx="12" fill="#0d1320" stroke="#94a3b8" stroke-width="1.35"/>
+    <text x="137.0" y="28" text-anchor="middle" fill="#94a3b8" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="14" font-weight="700">Target Webpage</text>
+    <text x="137.0" y="49" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Public Web · &lt;=5 Hops</text>
+  </g>
+  <g transform="translate(798,324)">
+    <rect x="0" y="0" width="274" height="68" rx="12" fill="#111827" stroke="#f472b6" stroke-width="2" filter="url(#glowPink)"/>
+    <text x="137.0" y="28" text-anchor="middle" fill="#f472b6" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="14" font-weight="700">AI Summarizer</text>
+    <text x="137.0" y="49" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Groq Llama 3.3 / NIM</text>
+    <g transform="translate(270,4)"><circle r="10" fill="#f472b6"/><text x="0" y="3.5" text-anchor="middle" fill="#060a10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="800">6</text></g>
+  </g>
+  <text x="560.0" y="418" text-anchor="middle" fill="#64748b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" letter-spacing="1.2">POST /api/summarize  ·  7-COMPONENT SSRF-SAFE PIPELINE  ·  CLICK TO LAUNCH INTERACTIVE EXPLORER</text>
+</svg>
