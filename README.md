@@ -20,7 +20,7 @@ A full-stack web application that accepts any public webpage URL, extracts its m
 
 ## Tech Stack
 
-- **Frontend:** React 19 + Vite 8 (JavaScript), plain CSS (`prefers-color-scheme` dark/light), deployed on Vercel
+- **Frontend:** Single-file Glass Iris chat dashboard (`frontend/index.html`) built with plain HTML, CSS (`--u` fluid 1440×1008 scaling, Inter Tight, living glass orb), and vanilla JS (Web Animations API timeline, zero build step), deployed on Vercel
 - **Backend:** Python 3.11+ with FastAPI, Uvicorn, Pydantic v2, `python-dotenv`, deployed on Render
 - **Web Scraping:** `httpx` + `beautifulsoup4` + `lxml`
 - **AI Inference:** Official `groq` Python SDK (`llama-3.3-70b-versatile` — verified active production model in GroqCloud documentation; optional `NVIDIA_API_KEY` fallback via NVIDIA NIM)
@@ -106,37 +106,14 @@ Verify the backend health endpoint at [http://localhost:8000/health](http://loca
 
 ### 2. Frontend Setup
 
-Open a new terminal, move into the `frontend` folder, and install dependencies:
+The frontend is a zero-build single-file app (`frontend/index.html`). Open `frontend/index.html` with any static server, for example:
 
 ```bash
 cd frontend
-npm install
+python3 -m http.server 5173
 ```
 
-Copy `.env.example` to `frontend/.env`:
-
-- **macOS / Linux:**
-  ```bash
-  cp .env.example .env
-  ```
-- **Windows (Command Prompt):**
-  ```cmd
-  copy .env.example .env
-  ```
-
-`frontend/.env` contains:
-
-```env
-VITE_API_URL=http://localhost:8000
-```
-
-Start the Vite development server:
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open [http://localhost:5173](http://localhost:5173) in your browser. When running on `localhost` or `127.0.0.1`, the UI automatically targets `http://localhost:8000` (and defaults to the live Render backend URL when deployed).
 
 ---
 
@@ -250,17 +227,8 @@ ai-web-summarizer/
 │   ├── .env.example         # Backend environment variable template
 │   └── render.yaml          # Render service configuration reference
 ├── frontend/
-│   ├── index.html           # App HTML shell
-│   ├── package.json         # Pinned React + Vite dependencies
-│   ├── vite.config.js       # Vite configuration
-│   ├── .env.example         # Frontend environment variable template
-│   └── src/
-│       ├── main.jsx         # React entry point
-│       ├── App.jsx          # Form state, validation, AbortController timeout, cold-start hint
-│       ├── App.css          # Responsive plain CSS with prefers-color-scheme support
-│       └── components/
-│           ├── ErrorBanner.jsx    # Accessible error alert box
-│           └── SummaryResult.jsx  # Structured summary view with bullet rendering & copy action
+│   ├── index.html           # Single-file Glass Iris dashboard (HTML, CSS, vanilla JS, inline orb)
+│   └── vercel.json          # Zero-build static deployment config for Vercel
 ├── .gitignore               # Ignores .env, venv, node_modules, dist, __pycache__
 └── README.md
 ```
